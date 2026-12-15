@@ -15,7 +15,7 @@ export const ItinerariesPage: React.FC = () => {
           <span className="badge badge-pill badge-light px-3 py-2 text-teal font-weight-bold mb-3">
             Trip Planning
           </span>
-          <h1 className="font-weight-bold mb-3">Recommended Sri Lanka Itineraries</h1>
+          <h1 className="font-weight-bold mb-3 text-white">Recommended Sri Lanka Itineraries</h1>
           <p className="lead text-white-50 mx-auto" style={{ maxWidth: '700px' }}>
             Suggested multi-day routes and themed journeys to help you plan an unforgettable adventure across the island.
           </p>

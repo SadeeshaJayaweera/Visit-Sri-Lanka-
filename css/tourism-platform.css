@@ -1289,6 +1289,7 @@ html {
 }
 
 .sl-card {
+  height: 100%;
   transition: var(--sl-transition);
 }
 

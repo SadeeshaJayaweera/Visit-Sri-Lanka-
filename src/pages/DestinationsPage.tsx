@@ -62,7 +62,7 @@ export const DestinationsPage: React.FC = () => {
           <span className="badge badge-pill badge-light px-3 py-2 text-teal font-weight-bold mb-3">
             Master Destination Directory
           </span>
-          <h1 className="font-weight-bold mb-3">Explore All {destinations.length} Destinations</h1>
+          <h1 className="font-weight-bold mb-3 text-white">Explore All {destinations.length} Destinations</h1>
           <p className="lead text-white-50 mx-auto" style={{ maxWidth: '700px' }}>
             Filter by province, district, attraction category, or keyword to discover beaches, ancient cities,
             waterfalls, wildlife parks, and hidden gems.
@@ -132,18 +132,15 @@ export const DestinationsPage: React.FC = () => {
               </select>
             </div>
             <div className="col-lg-3 col-md-12 d-flex align-items-center justify-content-lg-end">
-              <div className="custom-control custom-switch mr-3">
+              <label className="d-inline-flex align-items-center mb-0 mr-3 small font-weight-bold" style={{ cursor: 'pointer' }}>
                 <input
                   type="checkbox"
-                  className="custom-control-input"
-                  id="hiddenGemsSwitch"
+                  className="mr-2"
                   checked={onlyHiddenGems}
                   onChange={(e) => setOnlyHiddenGems(e.target.checked)}
                 />
-                <label className="custom-control-label small font-weight-bold" htmlFor="hiddenGemsSwitch">
-                  Hidden Gems
-                </label>
-              </div>
+                Hidden Gems
+              </label>
               <button type="button" className="btn btn-outline-secondary btn-sm" onClick={clearFilters}>
                 Clear
               </button>
