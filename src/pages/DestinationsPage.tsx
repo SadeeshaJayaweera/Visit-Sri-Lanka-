@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { DestinationCard } from '../components/DestinationCard';
 import { provinces, districts, categories, destinations } from '../data';
@@ -10,6 +10,7 @@ export const DestinationsPage: React.FC = () => {
   const [selectedProvince, setSelectedProvince] = useState(searchParams.get('province') || '');
   const [selectedDistrict, setSelectedDistrict] = useState(searchParams.get('district') || '');
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || '');
+  const [onlyPopular, setOnlyPopular] = useState(false);
   const [onlyHiddenGems, setOnlyHiddenGems] = useState(searchParams.get('gem') === 'true');
   const [visibleCount, setVisibleCount] = useState(24);
 
@@ -33,6 +34,7 @@ export const DestinationsPage: React.FC = () => {
       if (selectedCategory && d.category !== selectedCategory && !(d.categories || []).includes(selectedCategory)) {
         return false;
       }
+      if (onlyPopular && !d.popular) return false;
       if (onlyHiddenGems && !d.hiddenGem) return false;
       if (q) {
         const hay = `${d.name} ${d.shortDescription} ${d.districtId} ${d.provinceId} ${d.category} ${(d.activities || []).join(' ')}`.toLowerCase();
@@ -40,13 +42,14 @@ export const DestinationsPage: React.FC = () => {
       }
       return true;
     });
-  }, [query, selectedProvince, selectedDistrict, selectedCategory, onlyHiddenGems]);
+  }, [query, selectedProvince, selectedDistrict, selectedCategory, onlyPopular, onlyHiddenGems]);
 
   const clearFilters = () => {
     setQuery('');
     setSelectedProvince('');
     setSelectedDistrict('');
     setSelectedCategory('');
+    setOnlyPopular(false);
     setOnlyHiddenGems(false);
     setSearchParams({});
   };
@@ -54,108 +57,131 @@ export const DestinationsPage: React.FC = () => {
   return (
     <Layout
       activeNav="destinations"
-      title={`Explore All ${destinations.length} Destinations in Sri Lanka | Visit Sri Lanka`}
+      title={`Explore Sri Lanka's Destinations | Visit Sri Lanka`}
       description="Search and filter all 151+ tourist destinations across Sri Lanka's 9 provinces and 25 districts."
     >
-      <section className="sl-page-hero" style={{ background: 'linear-gradient(135deg, #0f172a 0%, #0f766e 100%)', padding: '70px 0 50px', color: '#fff' }}>
-        <div className="container text-center">
-          <span className="badge badge-pill badge-light px-3 py-2 text-teal font-weight-bold mb-3">
-            Master Destination Directory
-          </span>
-          <h1 className="font-weight-bold mb-3 text-white">Explore All {destinations.length} Destinations</h1>
-          <p className="lead text-white-50 mx-auto" style={{ maxWidth: '700px' }}>
-            Filter by province, district, attraction category, or keyword to discover beaches, ancient cities,
-            waterfalls, wildlife parks, and hidden gems.
+      <section className="sl-hero" style={{ minHeight: '300px', padding: '60px 0' }}>
+        <div
+          className="sl-hero-bg"
+          style={{ backgroundImage: "url('/img/destinations/sigiriya-rock-fortress.jpg')" }}
+        ></div>
+        <div className="sl-hero-overlay"></div>
+        <div className="container sl-hero-content">
+          <nav aria-label="breadcrumb" className="mb-2">
+            <ol className="breadcrumb bg-transparent p-0 mb-0">
+              <li className="breadcrumb-item"><Link to="/" className="text-white-50">Home</Link></li>
+              <li className="breadcrumb-item active text-white" aria-current="page">Destinations</li>
+            </ol>
+          </nav>
+          <h1 className="font-weight-bold mb-2 text-white" style={{ fontSize: '2.5rem' }}>
+            Explore Sri Lanka&apos;s Destinations
+          </h1>
+          <p className="lead text-white-50 mb-0">
+            Discover 150+ natural attractions, heritage landmarks, wildlife safaris, and secret coves.
           </p>
-        </div>
-      </section>
-
-      <section className="py-4 bg-white border-bottom sticky-top" style={{ top: '68px', zIndex: 20 }}>
-        <div className="container">
-          <div className="row g-2 align-items-center">
-            <div className="col-lg-3 col-md-6 mb-2 mb-lg-0">
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Search by name or keyword..."
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setVisibleCount(24);
-                }}
-              />
-            </div>
-            <div className="col-lg-2 col-md-6 mb-2 mb-lg-0">
-              <select
-                className="form-control"
-                value={selectedProvince}
-                onChange={(e) => {
-                  setSelectedProvince(e.target.value);
-                  setSelectedDistrict('');
-                  setVisibleCount(24);
-                }}
-              >
-                <option value="">All 9 Provinces</option>
-                {provinces.map((p) => (
-                  <option key={p.id} value={p.id}>{p.name}</option>
-                ))}
-              </select>
-            </div>
-            <div className="col-lg-2 col-md-6 mb-2 mb-lg-0">
-              <select
-                className="form-control"
-                value={selectedDistrict}
-                onChange={(e) => {
-                  setSelectedDistrict(e.target.value);
-                  setVisibleCount(24);
-                }}
-              >
-                <option value="">All 25 Districts</option>
-                {availableDistricts.map((d) => (
-                  <option key={d.id} value={d.id}>{d.name}</option>
-                ))}
-              </select>
-            </div>
-            <div className="col-lg-2 col-md-6 mb-2 mb-lg-0">
-              <select
-                className="form-control"
-                value={selectedCategory}
-                onChange={(e) => {
-                  setSelectedCategory(e.target.value);
-                  setVisibleCount(24);
-                }}
-              >
-                <option value="">All Categories</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-            <div className="col-lg-3 col-md-12 d-flex align-items-center justify-content-lg-end">
-              <label className="d-inline-flex align-items-center mb-0 mr-3 small font-weight-bold" style={{ cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  className="mr-2"
-                  checked={onlyHiddenGems}
-                  onChange={(e) => setOnlyHiddenGems(e.target.checked)}
-                />
-                Hidden Gems
-              </label>
-              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={clearFilters}>
-                Clear
-              </button>
-            </div>
-          </div>
         </div>
       </section>
 
       <section className="sl-section bg-light">
         <div className="container">
-          <div className="d-flex justify-content-between align-items-center mb-4">
-            <p className="mb-0 text-muted">
-              Showing <strong className="text-dark">{Math.min(visibleCount, filteredDestinations.length)}</strong> of{' '}
-              <strong className="text-dark">{filteredDestinations.length}</strong> matching destinations
-            </p>
+          <div className="bg-white rounded-lg shadow-sm p-4 border mb-4">
+            <div className="row">
+              <div className="col-lg-3 col-md-6 mb-3">
+                <label className="small font-weight-bold text-muted text-uppercase mb-1">Search by Keyword</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Name, activity, tag..."
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setVisibleCount(24);
+                  }}
+                />
+              </div>
+              <div className="col-lg-3 col-md-6 mb-3">
+                <label className="small font-weight-bold text-muted text-uppercase mb-1">Province</label>
+                <select
+                  className="form-control"
+                  value={selectedProvince}
+                  onChange={(e) => {
+                    setSelectedProvince(e.target.value);
+                    setSelectedDistrict('');
+                    setVisibleCount(24);
+                  }}
+                >
+                  <option value="">All Provinces ({provinces.length})</option>
+                  {provinces.map((p) => (
+                    <option key={p.id} value={p.id}>{p.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="col-lg-3 col-md-6 mb-3">
+                <label className="small font-weight-bold text-muted text-uppercase mb-1">District</label>
+                <select
+                  className="form-control"
+                  value={selectedDistrict}
+                  onChange={(e) => {
+                    setSelectedDistrict(e.target.value);
+                    setVisibleCount(24);
+                  }}
+                >
+                  <option value="">All Districts ({districts.length})</option>
+                  {availableDistricts.map((d) => (
+                    <option key={d.id} value={d.id}>{d.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="col-lg-3 col-md-6 mb-3">
+                <label className="small font-weight-bold text-muted text-uppercase mb-1">Category</label>
+                <select
+                  className="form-control"
+                  value={selectedCategory}
+                  onChange={(e) => {
+                    setSelectedCategory(e.target.value);
+                    setVisibleCount(24);
+                  }}
+                >
+                  <option value="">All Categories ({categories.length})</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="d-flex flex-wrap align-items-center justify-content-between pt-2 border-top">
+              <div className="d-flex flex-wrap align-items-center">
+                <label className="d-inline-flex align-items-center mb-0 mr-4 small font-weight-bold" style={{ cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    className="mr-2"
+                    checked={onlyPopular}
+                    onChange={(e) => setOnlyPopular(e.target.checked)}
+                  />
+                  Popular Only
+                </label>
+                <label className="d-inline-flex align-items-center mb-0 mr-4 small font-weight-bold" style={{ cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    className="mr-2"
+                    checked={onlyHiddenGems}
+                    onChange={(e) => setOnlyHiddenGems(e.target.checked)}
+                  />
+                  Hidden Gems Only
+                </label>
+                <button
+                  type="button"
+                  className="btn btn-link btn-sm text-muted p-0 text-decoration-none"
+                  onClick={clearFilters}
+                >
+                  <i className="fa fa-refresh mr-1"></i> Reset Filters
+                </button>
+              </div>
+              <div className="small font-weight-bold text-dark mt-2 mt-md-0">
+                Showing {filteredDestinations.length} of {destinations.length} destinations
+              </div>
+            </div>
           </div>
 
           {filteredDestinations.length === 0 ? (
@@ -171,7 +197,7 @@ export const DestinationsPage: React.FC = () => {
             <>
               <div className="row">
                 {filteredDestinations.slice(0, visibleCount).map((dest) => (
-                  <div key={dest.id} className="col-lg-3 col-md-6 mb-4">
+                  <div key={dest.id} className="col-lg-4 col-md-6 mb-4">
                     <DestinationCard dest={dest} />
                   </div>
                 ))}

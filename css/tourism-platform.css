@@ -1289,8 +1289,28 @@ html {
 }
 
 .sl-card {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   transition: var(--sl-transition);
+}
+
+.sl-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.sl-card-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sl-card-meta {
+  white-space: nowrap;
 }
 
 .sl-card:hover {
