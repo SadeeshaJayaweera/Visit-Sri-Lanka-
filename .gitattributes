@@ -1,0 +1,7 @@
+# Mark legacy template docs and vendored assets so GitHub Linguist highlights TypeScript
+Adventure-doc/** linguist-documentation
+public/** linguist-vendored
+css/** linguist-vendored
+js/** linguist-vendored
+scss/** linguist-vendored
+scripts/** linguist-vendored
