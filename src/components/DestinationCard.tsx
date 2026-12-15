@@ -1,5 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { MapPin, Clock, ArrowRight, Sparkles } from 'lucide-react';
 import type { Destination } from '../types';
 import { getCategoryById } from '../data';
 import { resolveAssetPath, formatDistrictName } from '../utils/helpers';
@@ -14,7 +16,11 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({ dest }) => {
   const imgUrl = resolveAssetPath(rawImg);
 
   return (
-    <div className="sl-card">
+    <motion.div
+      className="sl-card"
+      whileHover={{ y: -6 }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
+    >
       <div className="sl-card-img-wrap">
         <img
           src={imgUrl}
@@ -29,27 +35,28 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({ dest }) => {
         />
         <span className="sl-card-badge">{cat ? cat.name : dest.category}</span>
         {dest.hiddenGem && (
-          <span className="sl-card-gem-badge">
-            <i className="fa fa-diamond mr-1"></i>Hidden Gem
+          <span className="sl-card-gem-badge d-inline-flex align-items-center">
+            <Sparkles size={12} className="mr-1" /> Hidden Gem
           </span>
         )}
       </div>
       <div className="sl-card-body">
-        <div className="sl-card-location">
-          <i className="fa fa-map-pin"></i> {formatDistrictName(dest.districtId)}
+        <div className="sl-card-location d-flex align-items-center">
+          <MapPin size={13} className="mr-1 flex-shrink-0" />
+          <span>{formatDistrictName(dest.districtId)}</span>
         </div>
         <h3 className="sl-card-title">{dest.name}</h3>
         <p className="sl-card-desc">{dest.shortDescription}</p>
         <div className="sl-card-footer">
-          <span className="sl-card-meta">
-            <i className="fa fa-clock-o mr-1"></i>
+          <span className="sl-card-meta d-inline-flex align-items-center">
+            <Clock size={13} className="mr-1" />
             {dest.visitingDuration || '2-3 Hours'}
           </span>
-          <Link to={`/places/${dest.slug}`} className="btn btn-teal btn-sm">
-            Explore Guide <i className="fa fa-arrow-right ml-1"></i>
+          <Link to={`/places/${dest.slug}`} className="btn btn-teal btn-sm d-inline-flex align-items-center">
+            Explore Guide <ArrowRight size={14} className="ml-1" />
           </Link>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
